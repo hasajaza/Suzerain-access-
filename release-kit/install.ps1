@@ -33,7 +33,10 @@ function Find-Game {
 Write-Host "Suzerain Access installer."
 
 if (-not (Test-Path $files)) {
-    Write-Host "The folder named files is missing next to this installer. Extract the whole zip first, then run Install.cmd again."
+    Write-Host "The folder named files is missing next to this installer."
+    Write-Host "This almost always means the zip was not extracted. If you ran Install.cmd from inside the zip window, Windows unpacked only that one file, so there is nothing here to copy."
+    Write-Host "Extract the whole zip to a real folder, for example your Downloads folder, open that folder, and run Install.cmd there."
+    Write-Host "If you did extract it and there is still no files folder, you have the mod-only download. That package has no files folder and no BepInEx: read PLAYER-INSTALL.md in it, or download SuzerainAccess-complete.zip instead."
     Wait-Close; exit 1
 }
 

@@ -4,6 +4,8 @@
 - The Overview panel no longer reads the selected policy or situation twice. Its title becomes visible a moment after its description, so the mod read the text nameless first and then again with its name. It now waits for the title. This happened 13 times in one play session.
 - When the mod presses a control itself rather than leaving the key to the game, the debug log now records why, so a press that has no effect can be traced.
 - The mod-only download now has its own Install.cmd. It finds the game folder, checks that BepInEx is already there, and copies the mod and the speech files in. It does not install BepInEx: if BepInEx is missing it says so and stops, rather than leaving a half-installed game. Extracting that zip into the game folder by hand still works exactly as before.
+- The two downloads now each carry the instructions for themselves. The mod-only package used to ship the shared PLAYER-INSTALL.md, whose first section describes the complete package and tells the reader to copy a folder named files, which only the complete package has. A player reported exactly that confusion. The complete package now ships the instructions too.
+- Both installers explain the real cause when they find nothing to copy: the zip was run from inside the zip window, so Windows unpacked only Install.cmd.
 
 ## 1.2.2
 - Pressing Enter on a button that closes a panel no longer says "no controls. Press F2 to read the text." first. The panel's controls disappear in the same frame the button is pressed, before the next screen appears, so the mod now waits a few frames and reports an empty screen only if it really is still empty. In one play session this spoke 21 times when nothing was wrong.

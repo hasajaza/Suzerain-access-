@@ -34,7 +34,9 @@ Write-Host "Suzerain Access installer, mod-only package."
 
 $plugin = Join-Path $here "BepInEx\plugins\SuzerainAccess.dll"
 if (-not (Test-Path $plugin)) {
-    Write-Host "SuzerainAccess.dll is missing next to this installer. Extract the whole zip first, keeping its folders, then run Install.cmd again."
+    Write-Host "BepInEx\plugins\SuzerainAccess.dll is missing next to this installer."
+    Write-Host "This almost always means the zip was not extracted. If you ran Install.cmd from inside the zip window, Windows unpacked only that one file, so there is nothing here to copy."
+    Write-Host "Extract the whole zip to a real folder, keeping its folders, open that folder, and run Install.cmd there."
     Wait-Close; exit 1
 }
 

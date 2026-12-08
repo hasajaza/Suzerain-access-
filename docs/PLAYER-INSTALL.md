@@ -1,5 +1,15 @@
 # Installing Suzerain Access (players)
 
+**Which download do you have?** The two packages are built differently, so follow the section for
+yours.
+
+- `SuzerainAccess-<version>-complete.zip` contains BepInEx, the mod and the speech files, inside a
+  folder named `files`, with an installer beside it. Follow "The complete zip" below.
+- `SuzerainAccess-<version>-mod-only.zip` contains the mod and the speech files only. It has **no
+  `files` folder** and **no BepInEx**: it is laid out as the game folder itself. Follow "If you
+  downloaded the mod-only zip" below. That package also carries its own copy of these
+  instructions, as `PLAYER-INSTALL.md`.
+
 **Requirements**
 - The Steam version of Suzerain, build 4.0.0.1.215. This is the build the mod was made for; after a game update the mod may need an update too.
 - A screen reader (NVDA or JAWS), or the Windows voice.
@@ -15,7 +25,10 @@
 
    If it says copying failed, run Install.cmd as administrator.
 
-   *Without the installer:* copy everything inside the folder named `files` into the game folder (the folder that contains `Suzerain.exe`), and allow Windows to replace files.
+   Extract the zip first. If you run Install.cmd from inside the zip window, Windows unpacks only
+   that one file and the installer cannot find the `files` folder.
+
+   *Without the installer:* copy everything inside the folder named `files` into the game folder (the folder that contains `Suzerain.exe`), and allow Windows to replace files. The `files` folder is in the complete zip only.
 4. Start the game **and wait**. The first start with BepInEx takes much longer than usual, often several minutes, while BepInEx downloads Unity support files and prepares the game's code (the `BepInEx\interop` folder). The game may seem frozen; do not close it.
 5. When the main menu is ready, you will hear "Suzerain Access loaded. Press F1 for help, F9 for settings." Later starts are fast.
 
