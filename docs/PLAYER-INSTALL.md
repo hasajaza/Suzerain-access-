@@ -28,7 +28,12 @@ First install BepInEx yourself:
 2. Extract that zip into the game folder. Afterwards the game folder contains, next to `Suzerain.exe`: a `BepInEx` folder, a `dotnet` folder, `winhttp.dll` and `doorstop_config.ini`.
 3. Start the game once, wait for the main menu (the first start is slow, see above), and close it.
 
-Then extract `SuzerainAccess-<version>-mod-only.zip` into the game folder, and continue with step 4 above.
+Then install the mod itself, either way:
+
+- Extract `SuzerainAccess-<version>-mod-only.zip` to any folder and run **Install.cmd** in it. It finds the game folder, checks that BepInEx is there, and copies the mod and the speech files in. It does not install BepInEx; if BepInEx is missing it says so and stops.
+- Or extract that zip straight into the game folder, replacing files when Windows asks. The zip is laid out as the game folder, so every file lands where it belongs.
+
+Then continue with step 4 above.
 
 ## Checking that it worked
 

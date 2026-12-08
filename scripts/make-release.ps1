@@ -67,6 +67,10 @@ Add-ModFiles $stage
 Add-Licenses (Join-Path $stage "SuzerainAccess-licenses")
 Copy-Item (Join-Path $root "docs\KEYBOARD.md") $stage
 Copy-Item (Join-Path $root "docs\PLAYER-INSTALL.md") $stage
+# Its own installer: this package is laid out as the game folder, so it copies named files only
+# and leaves the docs and licences behind. Extracting the zip by hand still works as before.
+Copy-Item (Join-Path $kit "mod-only\Install.cmd") $stage
+Copy-Item (Join-Path $kit "mod-only\install.ps1") $stage
 Save-Zip $stage "SuzerainAccess-$version-mod-only.zip"
 
 # ---- complete (installer + files folder)
