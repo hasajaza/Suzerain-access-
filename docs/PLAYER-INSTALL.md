@@ -1,7 +1,7 @@
 # Installing Suzerain Access (players)
 
 **Requirements**
-- The Steam version of Suzerain, build 3.1.0.1.175. This is the build the mod was made for; after a game update the mod may need an update too.
+- The Steam version of Suzerain, build 4.0.0.1.215. This is the build the mod was made for; after a game update the mod may need an update too.
 - A screen reader (NVDA or JAWS), or the Windows voice.
 - An internet connection the first time the game starts with BepInEx.
 

@@ -8,7 +8,7 @@
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>SuzerainAccess</AssemblyName>
     <RootNamespace>SuzerainAccess</RootNamespace>
-    <Version>1.1.0</Version>
+    <Version>1.2.3</Version>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
@@ -61,6 +61,10 @@
     <Reference Include="Unity.TextMeshPro"><HintPath>$(BepInExInterop)\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Unity.InputSystem"><HintPath>$(BepInExInterop)\Unity.InputSystem.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Assembly-CSharp"><HintPath>$(BepInExInterop)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <!-- Suzerain 4.0.0 moved its data and gameplay classes out of Assembly-CSharp into these. -->
+    <Reference Include="Suzerain.Data"><HintPath>$(BepInExInterop)\Suzerain.Data.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Suzerain.Runtime"><HintPath>$(BepInExInterop)\Suzerain.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VeinsRuntime"><HintPath>$(BepInExInterop)\VeinsRuntime.dll</HintPath><Private>false</Private></Reference>
     <!-- Pixel Crushers Dialogue System (DialogueLua for game variables such as graph danger thresholds). -->
     <Reference Include="Assembly-CSharp-firstpass"><HintPath>$(BepInExInterop)\Assembly-CSharp-firstpass.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>

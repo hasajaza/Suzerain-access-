@@ -31,7 +31,7 @@ namespace SuzerainAccess.Features
         private static readonly HashSet<string> ReadWholePanel = new HashSet<string>
         {
             "TutorialPanel", "BillPanel", "ReminderPanel", "SummaryPanel", "ContinueCenterPanel",
-            "SkipProloguePanel", "NewGameConfirmationPanel", "SaveFileDeletionPanel", "WelcomePanel",
+            "NewGameConfirmationPanel", "SaveFileDeletionPanel", "WelcomePanel",
             "RewardsPanel", "WarBattlePanel", "LoadArchetypePanel"
         };
 
@@ -144,11 +144,15 @@ namespace SuzerainAccess.Features
                 case "OverviewPanel":
                 {
                     // The policy or situation currently selected (verified OverviewPanel.entryTitle/entryDescription).
+                    // The title becomes visible later than the description, after the panel's fade. Reading
+                    // before it is there announces the entry twice: once nameless, then again with its name.
+                    // So wait for the title; the description may be empty.
                     var p = panels.OverviewPanel;
-                    string entry = TextUtil.Join(UiUtil.VisibleTextOf(p.entryTitle), UiUtil.VisibleTextOf(p.entryDescription));
-                    if (string.IsNullOrWhiteSpace(entry)) return false;
-                    text = TextUtil.Sentence(UiUtil.VisibleTextOf(p.entryTitle)) + " " + UiUtil.VisibleTextOf(p.entryDescription);
-                    key = entry;
+                    string entryTitle = UiUtil.VisibleTextOf(p.entryTitle);
+                    if (string.IsNullOrWhiteSpace(entryTitle)) return false;
+                    string entryText = UiUtil.VisibleTextOf(p.entryDescription);
+                    text = TextUtil.Sentence(entryTitle) + (string.IsNullOrWhiteSpace(entryText) ? "" : " " + entryText);
+                    key = entryTitle + "|" + entryText;
                     return true;
                 }
                 case "CodexPanel":
@@ -302,8 +306,8 @@ namespace SuzerainAccess.Features
                 string variable = p.currentGraphPanelData?.GraphPanelProperties?.DangerThresholdVariable;
                 if (!string.IsNullOrWhiteSpace(variable))
                 {
-                    var result = PixelCrushers.DialogueSystem.DialogueLua.GetVariable(variable);
-                    if (result.isNumber) threshold = result.asInt;
+                    var result = VeinsLuaHelper.GetVariable(variable);
+                    if (!result.IsNil) threshold = result.AsInt;
                 }
             }
             catch { }
@@ -388,6 +392,12 @@ namespace SuzerainAccess.Features
             }
         }
 
+        private static string Safe(Func<string> f)
+        {
+            try { return f?.Invoke() ?? string.Empty; }
+            catch { return string.Empty; }
+        }
+
         // ------------------------------------------------------------------ F7
 
         public void ReadDocument()
@@ -413,6 +423,24 @@ namespace SuzerainAccess.Features
                     case "PagedDecisionPanel": _speech.Say(PagedDecisionText(panels.PagedDecisionPanel)); return;
                     case "TokenInformationPanel": _speech.Say(TokenInformationText(panels.TokenInformationPanel)); return;
                     case "GraphPanel": _speech.Say(GraphText(panels.GraphPanel)); return;
+                    case "SkipProloguePanel":
+                    {
+                        // One line per choice: its question and the answer currently selected.
+                        var parts = new List<string>();
+                        foreach (var e in _focus.Elements)
+                        {
+                            if (e.Role != UI.ElementRole.Carousel) continue;
+                            string label = Safe(e.Label), value = Safe(e.Value);
+                            if (string.IsNullOrWhiteSpace(label) && string.IsNullOrWhiteSpace(value)) continue;
+                            parts.Add(TextUtil.Sentence(TextUtil.Join(label, value)));
+                        }
+                        if (parts.Count > 0)
+                        {
+                            _speech.Say(parts.Count + " choices. " + TextUtil.JoinWith(" ", parts));
+                            return;
+                        }
+                        break;
+                    }
                     case "TokenProgressPanel":
                     {
                         string progress = ProgressText(panels.TokenProgressPanel);

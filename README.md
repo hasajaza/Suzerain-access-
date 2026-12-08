@@ -6,8 +6,9 @@ It is a BepInEx 6 (IL2CPP) plugin. All speech goes through **Universal Speech**,
 
 The mod was built and verified against one exact game build:
 
-- `GameAssembly.dll`: 75,134,464 bytes, MD5 `4966c5a0e8d51db95efddcd280cf2c3b`
-- `global-metadata.dat`: 17,847,660 bytes, MD5 `320a4959bca3dfd31455d0c0545561f6`
+- Game version (`Application.version`): `4.0.0.1.215`, on Unity `6000.3.27f2`
+- `GameAssembly.dll`: MD5 `6929ee5643e68c87818fcdd538d0d237`
+- `global-metadata.dat`: MD5 `0e1eef9fcd52cf32327f0bc4c30cd104`
 
 At startup the mod hashes your files. If they differ, it writes a warning to the log and speaks one as well. It is **not** claimed to be compatible with any other build.
 

@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.2.3
+- The Overview panel no longer reads the selected policy or situation twice. Its title becomes visible a moment after its description, so the mod read the text nameless first and then again with its name. It now waits for the title. This happened 13 times in one play session.
+- When the mod presses a control itself rather than leaving the key to the game, the debug log now records why, so a press that has no effect can be traced.
+
+## 1.2.2
+- Pressing Enter on a button that closes a panel no longer says "no controls. Press F2 to read the text." first. The panel's controls disappear in the same frame the button is pressed, before the next screen appears, so the mod now waits a few frames and reports an empty screen only if it really is still empty. In one play session this spoke 21 times when nothing was wrong.
+
+## 1.2.1
+- Recorded the Suzerain 4.0.0 metadata fingerprint, so the game build is now fully verified again instead of only partly.
+
+## 1.2.0
+Rebuilt for the Suzerain 4.0.0 update (3 December 2026), which updated the Unity engine and replaced the game's dialogue engine.
+- The game moved its data classes (MapTokenData, ReportData, HUDStatData and others) into a new assembly, Suzerain.Data.dll. The mod now references that, plus Suzerain.Runtime.dll and VeinsRuntime.dll. Without this the mod could not start at all.
+- The Pixel Crushers dialogue system has been replaced by the game's own Veins engine. Reading game variables (statistic minimums and maximums, and the graph danger line) now goes through VeinsLuaHelper.
+- TokenManager.GetOrderedTokenData became GetOrderedTokenDataOnCurrentMap, and GameFlowManager.currentTurn became GetCurrentTurn(); both are used accordingly.
+- The game build fingerprints were updated for 4.0.0.
+- BepInEx 6.0.0-be.788 still works with the updated game; no BepInEx change is needed.
+
+## 1.1.3
+- Selectors say only the option's name ("Hair, selector, Balding"). The "option N" wording is used only when an option has no name at all.
+
+## 1.1.2
+- Character customization and other selectors now say which option is chosen, including the starting one: the option's own name when the game has one, otherwise its position ("4 of 9"). Before, a look shown only as a picture was announced with no value at all.
+
+## 1.1.1
+- Skip prologue screen: the eight choices are no longer read all at once when the screen opens or after every change. Each choice is read as you move to it, and F7 lists them all with their current answers.
+
 ## 1.1.0 (stable)
 Same code as 1.0.53, released as the first stable version after play testing. Changes since 1.0.36:
 - Map: events start correctly from the map browser; the browser lists only the current map and opens on the waiting event; Ctrl+F6 switches maps; locations give their position and direction from the capital.

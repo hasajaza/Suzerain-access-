@@ -16,7 +16,7 @@ namespace SuzerainAccess.Features
     /// game's own TokenManager, which opens the location panel exactly as a click would.
     ///
     /// Verified members:
-    ///  Managers.Instance.TokenManager: GetOrderedTokenData() : List&lt;MapTokenData&gt;,
+    ///  Managers.Instance.TokenManager: GetOrderedTokenDataOnCurrentMap() : List&lt;MapTokenData&gt;,
     ///     GetTokenByTokenDataNameInDatabase(string) : Token, SelectToken(Token), HoverOverToken(Token),
     ///     StopHoverOverToken(Token), isTokenSelectionEnabled
     ///  MapTokenData: Title, Subtitle, Type (Location/City/Country/Event), IsTokenEnabled, NameInDatabase,
@@ -213,7 +213,7 @@ namespace SuzerainAccess.Features
             try { currentMap = Managers.Instance.MapManager.GetCurrentMapType(); } catch { }
             try
             {
-                var ordered = tm.GetOrderedTokenData();
+                var ordered = tm.GetOrderedTokenDataOnCurrentMap();
                 for (int i = 0; ordered != null && i < ordered.Count; i++)
                 {
                     var d = ordered[i];
@@ -241,7 +241,7 @@ namespace SuzerainAccess.Features
             var allOnMap = new List<MapTokenData>();
             try
             {
-                var ordered = tm.GetOrderedTokenData();
+                var ordered = tm.GetOrderedTokenDataOnCurrentMap();
                 MapConfiguration.MapType? map = null;
                 try { map = Managers.Instance.MapManager.GetCurrentMapType(); } catch { }
                 for (int i = 0; ordered != null && i < ordered.Count; i++)

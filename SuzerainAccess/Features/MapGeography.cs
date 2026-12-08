@@ -139,7 +139,7 @@ namespace SuzerainAccess.Features
                 foreach (var d in onMap)
                     if (d != null && d.Type == MapTokenData.TokenType.City) titles[TextUtil.Clean(d.Title)] = d;
                 if (titles.Count == 0) return null;
-                var all = tm.GetOrderedTokenData();
+                var all = tm.GetOrderedTokenDataOnCurrentMap();
                 for (int i = 0; all != null && i < all.Count; i++)
                 {
                     var c = all[i];

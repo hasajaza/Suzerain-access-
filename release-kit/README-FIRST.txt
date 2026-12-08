@@ -19,5 +19,5 @@ JAWS users: if JAWS is silent inside the game, open JAWS Settings Center, choose
 go to Miscellaneous and set Sleep Mode to disabled.
 
 Keys: see KEYBOARD.md. Press F1 in the game to hear all keys.
-This mod is for Suzerain build 3.1.0.1.175. It is unofficial and not affiliated with Torpor Games.
+This mod is for Suzerain build 4.0.0.1.215. It is unofficial and not affiliated with Torpor Games.
 Licences of the included components are in the licenses folder.

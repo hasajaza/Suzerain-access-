@@ -12,10 +12,11 @@ namespace SuzerainAccess.Core
     /// </summary>
     internal static class VersionCheck
     {
-        /// <summary>MD5 of the GameAssembly.dll supplied for development (75,134,464 bytes).</summary>
-        public const string ExpectedGameAssemblyMd5 = "4966c5a0e8d51db95efddcd280cf2c3b";
-        /// <summary>MD5 of the matching global-metadata.dat (17,847,660 bytes).</summary>
-        public const string ExpectedMetadataMd5 = "320a4959bca3dfd31455d0c0545561f6";
+        /// <summary>MD5 of the GameAssembly.dll of the build this mod was verified against (Suzerain 4.0.0).</summary>
+        public const string ExpectedGameAssemblyMd5 = "6929ee5643e68c87818fcdd538d0d237";
+        /// <summary>MD5 of the matching global-metadata.dat (Suzerain 4.0.0). Empty would mean "not recorded":
+        /// the file is then hashed for the log but not compared.</summary>
+        public const string ExpectedMetadataMd5 = "0e1eef9fcd52cf32327f0bc4c30cd104";
 
         public enum Result { Pending, Match, Mismatch, Unknown }
 
@@ -50,11 +51,13 @@ namespace SuzerainAccess.Core
                     string asmHash = Md5(asm);
                     string metaHash = meta != null ? Md5(meta) : null;
                     bool asmOk = string.Equals(asmHash, ExpectedGameAssemblyMd5, StringComparison.OrdinalIgnoreCase);
-                    bool metaOk = metaHash == null || string.Equals(metaHash, ExpectedMetadataMd5, StringComparison.OrdinalIgnoreCase);
+                    bool metaOk = metaHash == null || ExpectedMetadataMd5.Length == 0 ||
+                                  string.Equals(metaHash, ExpectedMetadataMd5, StringComparison.OrdinalIgnoreCase);
                     _details = $"GameAssembly.dll MD5 {asmHash} (expected {ExpectedGameAssemblyMd5}); " +
                                (metaHash == null
                                    ? "global-metadata.dat not found"
-                                   : $"global-metadata.dat MD5 {metaHash} (expected {ExpectedMetadataMd5})");
+                                   : $"global-metadata.dat MD5 {metaHash}" +
+                                     (ExpectedMetadataMd5.Length == 0 ? " (not recorded, so not compared)" : $" (expected {ExpectedMetadataMd5})"));
                     _result = asmOk && metaOk ? Result.Match : Result.Mismatch;
                 }
                 catch (Exception ex)

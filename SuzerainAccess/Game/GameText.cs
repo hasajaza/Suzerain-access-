@@ -80,8 +80,10 @@ namespace SuzerainAccess.Game
             if (int.TryParse(text.Trim(), out value)) return true;
             try
             {
-                var result = PixelCrushers.DialogueSystem.DialogueLua.GetVariable(text.Trim());
-                if (result.isNumber) { value = result.asInt; return true; }
+                // Suzerain 4.0.0 replaced the Pixel Crushers dialogue system with its own Veins engine;
+                // game variables are read through VeinsLuaHelper (verified in Suzerain.Data).
+                var result = VeinsLuaHelper.GetVariable(text.Trim());
+                if (!result.IsNil) { value = result.AsInt; return true; }
             }
             catch { }
             return false;

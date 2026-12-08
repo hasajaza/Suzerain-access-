@@ -559,6 +559,8 @@ namespace SuzerainAccess.Navigation
             _pendingAfterActivation = null;
             _delayedValueElement = null;
             _pendingRegionId = null;
+            _emptyReportFrames = 0;
+            _emptyReportRegionId = null;
         }
 
         /// <summary>ModClock.Now of the last focus move made with a navigation key.</summary>
@@ -569,6 +571,7 @@ namespace SuzerainAccess.Navigation
         public void Move(int delta)
         {
             LastExplicitFocusTime = ModClock.Now;
+            _emptyReportFrames = 0;
             Rebuild(initial: false);
             if (_elements.Count == 0) { _speech.Say(EmptyMessage()); return; }
             int count = _elements.Count;
@@ -640,6 +643,7 @@ namespace SuzerainAccess.Navigation
         public void MoveToEdge(bool last)
         {
             LastExplicitFocusTime = ModClock.Now;
+            _emptyReportFrames = 0;
             Rebuild(initial: false);
             if (_elements.Count == 0) { _speech.Say(EmptyMessage()); return; }
             _index = last ? _elements.Count - 1 : 0;
@@ -665,10 +669,21 @@ namespace SuzerainAccess.Navigation
             OptionsChanged();
             Rebuild(initial: false);
             var e = Current;
-            if (e == null || !e.IsAlive) { _speech.Say(EmptyMessage()); return; }
+            if (e == null || !e.IsAlive)
+            {
+                // A panel usually closes in the same frame its button is activated: its controls are
+                // already gone while the next screen has not appeared yet. Reporting an empty screen
+                // here would talk over the screen that is about to be announced, so wait a few frames
+                // and report it only if this is still the same screen and it is still empty.
+                _emptyReportRegionId = _region != null ? _region.Id : null;
+                _emptyReportFrames = EmptyReportDelayFrames;
+                return;
+            }
             if (!e.IsInteractable) { _speech.Say(TextUtil.Join(Safe(e.Label), "unavailable")); return; }
 
-            if (fromSharedEnterKey && ModConfig.EnterActivation.Value == EnterMode.Auto && WillGameHandleEnter(e))
+            // Worked out before anything is pressed: activating changes the game's selection.
+            string enterReason = GameEnterReason(e);
+            if (fromSharedEnterKey && ModConfig.EnterActivation.Value == EnterMode.Auto && enterReason == null)
             {
                 // Enter is also the game's own UI Submit key. The game's EventSystem will deliver Submit to
                 // this exact object in this frame, so activating it here as well would press it twice.
@@ -688,7 +703,8 @@ namespace SuzerainAccess.Navigation
             {
                 ElementFactory.LastCodexMessage = null;
                 e.Activate();
-                ModLog.Debug("Activated " + UiUtil.PathOf(e.GameObject.transform));
+                ModLog.Debug("Activated " + UiUtil.PathOf(e.GameObject.transform) +
+                             " (pressed by the mod; the game would not: " + (enterReason ?? "it would, mod set to always handle Enter") + ")");
                 if (ElementFactory.LastCodexMessage != null)
                 {
                     _speech.Say(ElementFactory.LastCodexMessage, important: true);
@@ -710,20 +726,31 @@ namespace SuzerainAccess.Navigation
             AfterActivation(e);
         }
 
-        private static bool WillGameHandleEnter(AccessibleElement e)
+        /// <summary>
+        /// Null when the game's own UI Submit will reach this element on this key press, so the mod must
+        /// not press it as well. Otherwise a short reason, which is logged: when the mod presses something
+        /// itself and the press has no effect, the reason says which precondition was missing.
+        /// </summary>
+        private static string GameEnterReason(AccessibleElement e)
         {
             try
             {
                 var es = EventSystem.current;
-                if (es == null || !es.sendNavigationEvents) return false;
+                if (es == null) return "no EventSystem";
+                if (!es.sendNavigationEvents) return "the game's UI navigation is off";
                 var selected = es.currentSelectedGameObject;
-                if (selected == null || selected.Pointer != e.Key) return false;
+                if (selected == null) return "the game has nothing selected";
+                if (selected.Pointer != e.Key)
+                    return "the game's selection is on " + UiUtil.PathOf(selected.transform);
                 var handler = ExecuteEvents.GetEventHandler<ISubmitHandler>(e.GameObject);
-                return handler != null && handler.Pointer == e.Key;
+                if (handler == null) return "the object has no Submit handler";
+                if (handler.Pointer != e.Key)
+                    return "the Submit handler is a parent, " + UiUtil.PathOf(handler.transform);
+                return null;
             }
-            catch
+            catch (Exception ex)
             {
-                return false;
+                return "the check failed: " + ex.Message;
             }
         }
 
@@ -804,6 +831,11 @@ namespace SuzerainAccess.Navigation
         private AccessibleElement _delayedValueElement;
         private int _delayedValueFrames;
 
+        /// <summary>Frames to wait before reporting that the current screen has no controls.</summary>
+        private const int EmptyReportDelayFrames = 10;
+        private int _emptyReportFrames;
+        private string _emptyReportRegionId;
+
         private string _pendingRegionId;
         private int _pendingRegionFrames;
 
@@ -834,6 +866,15 @@ namespace SuzerainAccess.Navigation
                 var e = _delayedValueElement;
                 _delayedValueElement = null;
                 if (e.IsAlive) _speech.Say(TextUtil.Join(Safe(e.Value), Safe(e.State)) is string s && s.Length > 0 ? s : Safe(e.Label));
+            }
+            if (_emptyReportFrames > 0 && --_emptyReportFrames == 0)
+            {
+                string pending = _emptyReportRegionId;
+                _emptyReportRegionId = null;
+                Rebuild(initial: false);
+                string now = _region != null ? _region.Id : null;
+                // A different screen has taken over, or controls have appeared: it announces itself.
+                if (Current == null && now == pending) _speech.Say(EmptyMessage());
             }
         }
 

@@ -258,7 +258,18 @@ namespace SuzerainAccess.UI
                 {
                     e.Role = ElementRole.Carousel;
                     e.Label = () => UiUtil.TextOf(customization.customizationOptionTitle);
-                    e.Value = () => UiUtil.TextOf(customization.carouselText);
+                    // The chosen look is often only a picture, so the shown text can be empty. The option
+                    // names and the position come from the carousel itself (verified CarouselComponent
+                    // .currentOptions / .GetCarouselIndex, TemplateCustomizationOption.carouselIndex).
+                    e.Value = () =>
+                    {
+                        string shown = UiUtil.TextOf(customization.carouselText);
+                        if (!string.IsNullOrEmpty(shown)) return shown;
+                        string value = CarouselValue(customization.GetComponentInChildren<CarouselComponent>(true));
+                        if (!string.IsNullOrEmpty(value)) return value;
+                        try { return "option " + (customization.carouselIndex + 1); }
+                        catch { return ""; }
+                    };
                     e.Adjust = step => customization.IncrementIndex(step);
                     e.Activate = () => customization.IncrementIndex(1);
                     e.Identity = customization.gameObject.Pointer;
@@ -283,6 +294,7 @@ namespace SuzerainAccess.UI
                 var carousel = t.GetComponent<CarouselComponent>();
                 if (carousel != null)
                 {
+                    e.Value = () => CarouselValue(carousel);
                     e.Role = ElementRole.Carousel;
                     bool graphFilter = false;
                     try
@@ -293,7 +305,6 @@ namespace SuzerainAccess.UI
                     catch { }
                     // The graph's filter (verified field GraphPanel.filterCarousel); the graph is re-read when it changes.
                     e.Label = () => graphFilter ? "Graph filter" : SiblingLabel(carousel.transform, s);
-                    e.Value = () => UiUtil.TextOf(carousel.carouselText);
                     e.Adjust = step => carousel.IncrementIndex(step);
                     e.Activate = () => carousel.IncrementIndex(1);
                     e.Identity = carousel.gameObject.Pointer;
@@ -545,6 +556,24 @@ namespace SuzerainAccess.UI
                 }
             }
             return false;
+        }
+
+        /// <summary>A carousel's current option by name, with its position ("Short hair, 3 of 7").</summary>
+        private static string CarouselValue(CarouselComponent carousel)
+        {
+            try
+            {
+                if (!UiUtil.Alive(carousel)) return string.Empty;
+                string shown = UiUtil.TextOf(carousel.carouselText);
+                if (!string.IsNullOrEmpty(shown)) return shown;
+                int index = carousel.GetCarouselIndex();
+                var options = carousel.currentOptions;
+                int count = options != null ? options.Count : 0;
+                if (options != null && index >= 0 && index < count) return TextUtil.Clean(options[index]);
+                // Only when the option has no name at all (a picture): say which one it is.
+                return count > 0 ? "option " + (index + 1) + " of " + count : "";
+            }
+            catch { return string.Empty; }
         }
 
         private static string ReportState(ReportData data)

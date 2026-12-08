@@ -142,7 +142,7 @@ namespace SuzerainAccess.Features
             string text = "Turn " + gfm.currentTurnNo;
             try
             {
-                var t = gfm.currentTurn;
+                var t = gfm.GetCurrentTurn();
                 if (t != null && !string.IsNullOrWhiteSpace(t.TransitionTitle)) text += ": " + TextUtil.Clean(t.TransitionTitle);
             }
             catch { }
